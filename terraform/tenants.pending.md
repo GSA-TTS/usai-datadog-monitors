@@ -7,10 +7,10 @@ the secrets to carry the `Environment=production` tag (the
 `FCS_IDC_CMP_Tenant_TechLeads` IAM policy only grants `secretsmanager:*` on
 resources tagged `Environment in [prod, production]`).
 
-## Enabled (23) — secrets readable, wired in `tenants.tf`
+## Enabled (24) — secrets readable, wired in `tenants.tf`
 
 dnfsb, doc, doi, doj, dot, ed, eeoc, faa, fhfa, ftc, gsa, hhs, hud, ncua,
-nrc, nsf, ntsb, opm, oge, pc, sss, stateoig, usda
+nrc, nsf, ntsb, opm, oge, pc, sss, stateoig, usda, usitc
 
 (Original 7 enabled 2026-06-10; remaining 16 unblocked 2026-07-09 after FCS
 applied tagging to all USAi agencies. nsf + eeoc onboarded 2026-07-25 — PR #32;
@@ -18,20 +18,6 @@ this list had not been updated for them, corrected here.)
 
 Note non-standard secret names / profiles:
 - Most new tenants → `usai-<tenant>-shared-dd-*` (not `<tenant>-shared-dd-*`)
-
-## Wired but blocked — usitc
-
-usitc is wired in `tenants.tf` (module + provider aliases + secret data
-sources). The `mcaas-usai-usitc-prod` AWS account (703235209528) was
-provisioned by FCS on 2026-11-24. `terraform plan`/`apply` will still fail
-on this block until:
-1. A local `usitc` AWS SSO profile exists for that account.
-2. `usai-usitc-shared-dd-api-key` / `usai-usitc-shared-dd-app-key` exist in
-   that account, tagged `Environment=production` (same precondition as every
-   tenant in the Enabled list above).
-
-Once both are true, move `usitc` into the Enabled list and drop this section.
-
 
 ## Alerting retired (3) — RUM and dashboards retained
 
