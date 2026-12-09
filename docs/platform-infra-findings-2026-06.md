@@ -7,7 +7,7 @@ monitored and visible on the per-tenant **Service Mesh & Infra Health**
 dashboard, but the root causes live below the app layer.
 
 Tenant evidence is from **ftc** (`fcs-mcaas-ftc.ddog-gov.com`); the same monitors
-are deployed to all 7 enabled tenants (dnfsb, doj, faa, ftc, nrc, ntsb, oge).
+are deployed to all enabled tenants (doc, doi, dot, ed, fhfa, ftc, gsa, hud, ncua, pc, sss, stateoig, usda).
 
 ---
 

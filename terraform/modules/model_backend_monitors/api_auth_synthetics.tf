@@ -17,7 +17,7 @@
 # local.edge_hosts in cert_monitors.tf, so it inherits ssl_cert, https_reach and
 # ssl_cert_expiring_soon automatically.
 #
-# Gated by the same local.edge_synthetics_enabled as the rest, so the 8
+# Gated by the same local.edge_synthetics_enabled as the rest, so the 6
 # WAF-unreachable tenants and doli/ang create nothing.
 # ---------------------------------------------------------------------------
 

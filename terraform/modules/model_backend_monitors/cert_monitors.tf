@@ -61,9 +61,9 @@
 # in OK. Both positions were wrong, in opposite directions. The measured truth:
 #
 #   REACHABILITY FROM aws:us-gov-west-1 IS PER-TENANT.
-#     reachable (9): doc doi dot ed fhfa ftc gsa hud ncua pc sss
-#                    stateoig usda
-#     TIMES OUT  (7): dnfsb doj nrc ntsb nsf
+#     reachable (13): doc doi dot ed fhfa ftc gsa hud ncua pc sss
+#                     stateoig usda
+#     TIMES OUT  (6): dnfsb doj nrc ntsb nlrb nsf
 #     OFFBOARDED (8): ang disa/jitc eeoc faa frtib hhs opm oge
 #
 # The 8 fail with "The request couldn't be completed in a reasonable time" — no

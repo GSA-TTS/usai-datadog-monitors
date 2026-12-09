@@ -323,12 +323,10 @@ module "dot" {
   providers = { datadog = datadog.dot }
 
   tenant               = "dot"
-  notification_channel = var.notification_channel
-  # Edge synthetics ON: dot is verified reachable from the Datadog
-  # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
-  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
-  # are deliberately left off.
+  notification_channel = "rutwik.ghiya@gsa.gov"
   enable_edge_synthetics = true
+  # TEST: Override only API host to non-existent endpoint for email alert testing
+  edge_hosts           = ["dot.usai.gov", "api.dot-nonexistent.usai.gov"]
 }
 
 # ---- ed --------------------------------------------------------------------
@@ -558,6 +556,8 @@ module "nlrb" {
 
   tenant               = "nlrb"
   notification_channel = var.notification_channel
+  # WAF blocks public aws:us-gov-west-1 location — verified unreachable 2026-11-24
+  # (tested from outside GSA network). Edge synthetics disabled.
 }
 
 # ---- pc --------------------------------------------------------------------
