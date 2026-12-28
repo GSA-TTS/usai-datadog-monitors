@@ -63,8 +63,13 @@
 #   REACHABILITY FROM aws:us-gov-west-1 IS PER-TENANT.
 #     reachable (13): doc doi dot ed fhfa ftc gsa hud ncua pc sss
 #                     stateoig usda
-#     TIMES OUT  (6): dnfsb doj nrc ntsb nlrb nsf
+#     TIMES OUT  (7): dnfsb doj nrc ntsb nlrb nsf usitc
 #     OFFBOARDED (8): ang disa/jitc eeoc faa frtib hhs opm oge
+#
+#   (nlrb confirmed 2026-11-24 and usitc 2026-12-28 — usitc by a live apply of all
+#   6 edge synthetics, every one red from aws:us-gov-west-1. The "8 fail" wording
+#   below is the original 2026-08-18 measurement, which included faa/oge/eeoc, since
+#   offboarded.)
 #
 # The 8 fail with "The request couldn't be completed in a reasonable time" — no
 # status code, no TLS error — on the apex AND console, for health, cert and reach
@@ -85,9 +90,9 @@
 # (create one test, read /api/v1/synthetics/tests/<id>/results) or not at all.
 #
 # So `enable_edge_synthetics` is back to default FALSE and is opted into per tenant
-# in tenants.tf for the 15 verified-reachable orgs. `synthetic_locations` keeps its
-# `["aws:us-gov-west-1"]` default because that location demonstrably works for
-# those 15; a private location would be the way to cover the other 8.
+# in tenants.tf for the verified-reachable orgs (13 today). `synthetic_locations`
+# keeps its `["aws:us-gov-west-1"]` default because that location demonstrably works
+# for those; a private location would be the way to cover the blocked ones.
 #
 # ── THE 2026-08 TENANT RENAME (why the UI tests broke) ──────────────────────
 # Tenants moved from `chat.<label>.usai.gov` to the bare apex `<label>.usai.gov`,

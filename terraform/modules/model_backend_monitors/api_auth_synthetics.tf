@@ -17,8 +17,8 @@
 # local.edge_hosts in cert_monitors.tf, so it inherits ssl_cert, https_reach and
 # ssl_cert_expiring_soon automatically.
 #
-# Gated by the same local.edge_synthetics_enabled as the rest, so the 6
-# WAF-unreachable tenants and doli/ang create nothing.
+# Gated by the same local.edge_synthetics_enabled as the rest, so the 7
+# WAF-unreachable tenants create nothing.
 # ---------------------------------------------------------------------------
 
 # --- API health (api.<label>.usai.gov/health) -------------------------------
@@ -141,13 +141,13 @@ resource "datadog_synthetics_test" "api_health" {
 # ── GATED SEPARATELY FROM THE EDGE SYNTHETICS, ON PURPOSE ───────────────────
 # This is the one synthetic that does NOT depend on local.edge_synthetics_enabled.
 # Its target is auth.usai.gov — shared aigov infrastructure — not the tenant's own
-# edge, so the per-tenant WAF reachability that blocks 8 tenants (dnfsb, doj, faa,
-# nrc, ntsb, oge, nsf, eeoc) does not apply. Proof: doj is one of those 8, and its
+# edge, so the per-tenant WAF reachability that blocks 7 tenants (dnfsb, doj, nrc,
+# ntsb, nlrb, nsf, usitc) does not apply. Proof: doj is one of those 7, and its
 # hand-built Keycloak Realm Monitor has been passing from aws:us-gov-west-1 the
 # whole time its edge was unreachable.
 #
-# So all 25 tenants get login-path coverage, including the 8 that can have no edge
-# monitoring at all and doli/ang which aren't serving. Realms verified to exist and
+# So all 20 tenants get login-path coverage, including the 7 that can have no edge
+# monitoring at all. Realms verified to exist and
 # return a matching name for all 25 on 2026-08-19 — including doli, whose realm is
 # `dol` (its DNS label), NOT `doli` (/realms/doli is a 404). That is exactly why
 # this keys off local.edge_label rather than var.tenant.

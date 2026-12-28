@@ -49,6 +49,9 @@ variable "enable_edge_synthetics" {
     (dnfsb, doj, faa, nrc, ntsb, oge, nsf, eeoc) TIME OUT — "The request couldn't
     be completed in a reasonable time", with no status code and no TLS error,
     which is the signature of a silent perimeter drop rather than an app fault.
+    Since then faa/oge/eeoc were offboarded, and nlrb (2026-11-24) and usitc
+    (2026-12-28, via a live apply) were also found blocked: 7 tenants are
+    currently gated off (dnfsb, doj, nrc, ntsb, nlrb, nsf, usitc).
 
     HOW TO VERIFY — do NOT use curl from a GSA laptop. A laptop on the GSA network
     or Zscaler is INSIDE the WAF allowlist, so it reaches every tenant and tells
@@ -96,8 +99,8 @@ variable "enable_keycloak_realm_synthetic" {
 
     Why it can default on when the edge synthetics cannot: this probes
     auth.usai.gov — shared aigov infrastructure — not the tenant's own edge, so the
-    per-tenant WAF reachability that blocks 8 tenants does not apply. doj is one of
-    those 8 and its hand-built version of this test passed from
+    per-tenant WAF reachability that blocks 7 tenants does not apply. doj is one of
+    those 7 and its hand-built version of this test passed from
     aws:us-gov-west-1 throughout, which is the evidence.
 
     Set false for a tenant with no Keycloak realm. All 25 realms were verified to
