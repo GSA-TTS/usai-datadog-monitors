@@ -75,6 +75,7 @@ module "dnfsb" {
 
   tenant               = "dnfsb"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
 }
 
 # ---- doj ------------------------------------------------------------------
@@ -108,6 +109,7 @@ module "doj" {
 
   tenant               = "doj"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
 }
 
 # ---- ftc ------------------------------------------------------------------
@@ -141,6 +143,7 @@ module "ftc" {
 
   tenant               = "ftc"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
   # Edge synthetics ON: ftc is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
   # table in cert_monitors.tf — 8 sibling tenants time out from that location and
@@ -180,6 +183,7 @@ module "nrc" {
 
   tenant               = "nrc"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
 }
 
 # ---- ntsb ------------------------------------------------------------------
@@ -213,6 +217,7 @@ module "ntsb" {
 
   tenant               = "ntsb"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
 }
 
 
@@ -248,6 +253,7 @@ module "doc" {
 
   tenant               = "doc"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
   # Edge synthetics ON: doc is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
   # table in cert_monitors.tf — 8 sibling tenants time out from that location and
@@ -286,6 +292,7 @@ module "doi" {
 
   tenant               = "doi"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
   # Edge synthetics ON: doi is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
   # table in cert_monitors.tf — 8 sibling tenants time out from that location and
@@ -323,10 +330,13 @@ module "dot" {
   providers = { datadog = datadog.dot }
 
   tenant               = "dot"
-  notification_channel = "rutwik.ghiya@gsa.gov"
+  notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
+  # Edge synthetics ON: dot is verified reachable from the Datadog
+  # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
+  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
+  # are deliberately left off.
   enable_edge_synthetics = true
-  # TEST: Override only API host to non-existent endpoint for email alert testing
-  edge_hosts           = ["dot.usai.gov", "api.dot-nonexistent.usai.gov"]
 }
 
 # ---- ed --------------------------------------------------------------------
@@ -360,6 +370,7 @@ module "ed" {
 
   tenant               = "ed"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
   # Edge synthetics ON: ed is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
   # table in cert_monitors.tf — 8 sibling tenants time out from that location and
@@ -398,6 +409,7 @@ module "fhfa" {
 
   tenant               = "fhfa"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
   # Edge synthetics ON: fhfa is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
   # table in cert_monitors.tf — 8 sibling tenants time out from that location and
@@ -436,6 +448,7 @@ module "gsa" {
 
   tenant               = "gsa"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
   # Edge synthetics ON: gsa is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
   # table in cert_monitors.tf — 8 sibling tenants time out from that location and
@@ -476,6 +489,7 @@ module "hud" {
 
   tenant               = "hud"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
   # Edge synthetics ON: hud is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
   # table in cert_monitors.tf — 8 sibling tenants time out from that location and
@@ -514,6 +528,7 @@ module "ncua" {
 
   tenant               = "ncua"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
   # Edge synthetics ON: ncua is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
   # table in cert_monitors.tf — 8 sibling tenants time out from that location and
@@ -556,6 +571,7 @@ module "nlrb" {
 
   tenant               = "nlrb"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
   # WAF blocks public aws:us-gov-west-1 location — verified unreachable 2026-11-24
   # (tested from outside GSA network). Edge synthetics disabled.
 }
@@ -591,6 +607,7 @@ module "pc" {
 
   tenant               = "pc"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
   # Edge synthetics ON: pc is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
   # table in cert_monitors.tf — 8 sibling tenants time out from that location and
@@ -629,6 +646,7 @@ module "sss" {
 
   tenant               = "sss"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
   # Edge synthetics ON: sss is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
   # table in cert_monitors.tf — 8 sibling tenants time out from that location and
@@ -667,6 +685,7 @@ module "stateoig" {
 
   tenant               = "stateoig"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
   # Edge synthetics ON: stateoig is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
   # table in cert_monitors.tf — 8 sibling tenants time out from that location and
@@ -705,6 +724,7 @@ module "usda" {
 
   tenant               = "usda"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
   # Edge synthetics ON: usda is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
   # table in cert_monitors.tf — 8 sibling tenants time out from that location and
@@ -745,6 +765,7 @@ module "nsf" {
 
   tenant               = "nsf"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
 }
 
 # ---- usitc -------------------------------------------------------------------
@@ -790,4 +811,5 @@ module "usitc" {
 
   tenant               = "usitc"
   notification_channel = var.notification_channel
+  notification_emails  = var.notification_emails
 }
