@@ -50,7 +50,12 @@ leading indicator, not throttling.
 |---------|--------|----------|
 | `bedrock_invocation_latency_high` | avg latency per model (the incident's leading signal) | >60s over 15m |
 | `bedrock_invocation_throttles` | AWS rate-limiting (quota hit) | >5 in 5m |
-| `bedrock_server_errors` | 5xx from the model service | >5 in 5m |
+| `bedrock_server_errors` | 5xx from the model service | >10% over 15m |
+
+> The model-backend dashboard also charts Bedrock **client errors (4xx)** as a count
+> and a rate. These are invalid or rejected requests and are a different failure
+> from throttles and 5xx (seen on DOI's `cohere.embed-english-v3`, 2026-12-22). They
+> are display-only: there is no client-error monitor yet.
 
 > A `bedrock_invocations_drop` "throughput collapse" monitor was tried and removed
 > (2026-06-23). Neither a static threshold nor a per-model anomaly alert worked
