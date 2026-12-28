@@ -61,9 +61,9 @@
 # in OK. Both positions were wrong, in opposite directions. The measured truth:
 #
 #   REACHABILITY FROM aws:us-gov-west-1 IS PER-TENANT.
-#     reachable (9): doc doi dot ed fhfa ftc gsa hud ncua pc sss
-#                    stateoig usda
-#     TIMES OUT  (7): dnfsb doj nrc ntsb nsf
+#     reachable (13): doc doi dot ed fhfa ftc gsa hud ncua pc sss
+#                     stateoig usda
+#     TIMES OUT  (6): dnfsb doj nrc ntsb nlrb nsf
 #     OFFBOARDED (8): ang disa/jitc eeoc faa frtib hhs opm oge
 #
 # The 8 fail with "The request couldn't be completed in a reasonable time" — no
@@ -188,7 +188,7 @@ locals {
 # in four ways that matter, each one a repo convention they violated:
 #
 #   1. Target is the apex + /healthz + the "healthy" body shape (the rename fix).
-#   2. The notification handle is scoped to {{#is_alert}} / {{#is_alert_recovery}}.
+#   2. The notification handle is scoped to {{#is_alert}} / {{#is_recovery}}.
 #      The UI tests put a bare handle on the FIRST line of the message, outside
 #      every conditional, so it rendered on every state transition — the exact
 #      flood PR #22 removed from the v0.1.0 monitors.
@@ -196,10 +196,13 @@ locals {
 #   4. renotify 60m, not 10m. usda's and ftc's 10m re-notify is what turned one
 #      broken endpoint into a page every ten minutes per org.
 #
-# It also uses {{#is_alert_recovery}} rather than bare {{#is_recovery}}. There is
-# no warn tier here (an endpoint is up or it is not), so bare would be safe today,
-# but the UI tests used {{#is_recovery}} and the repo convention is to keep the
-# handle on the critical path only.
+# The recovery block uses {{#is_recovery}}, not {{#is_alert_recovery}}. There is
+# no warn tier on any synthetic (an endpoint is up or it is not), so OK always
+# means recovery from a real alert. Do not copy this to a monitor that HAS a warn
+# tier — there {{#is_recovery}} also fires on WARN->OK and would page.
+#
+# Handles: every synthetic notifies local.synthetic_handles (the ticket-1530
+# email recipients, falling back to the Slack channel if none are set).
 resource "datadog_synthetics_test" "edge_health" {
   for_each = toset(local.edge_health_hosts)
 
@@ -215,12 +218,12 @@ resource "datadog_synthetics_test" "edge_health" {
     The endpoint returns `{"status":"healthy","checks":{"cache":...,"api":...}}` when well, so a failure is either the app being down/unready or one of its own dependencies (cache, upstream API) failing. Open the test result to see the status code and body.
 
     Triage order: check the deployment-availability and pod-restart-storm monitors for this tenant first (a stuck rollout explains most of these), then the upstream-API-unreachable monitor if the body shows the `api` check failing.
-    ${var.notification_channel}
+    ${local.synthetic_handles}
     {{/is_alert}}
-    {{#is_alert_recovery}}
+    {{#is_recovery}}
     Recovered: ${each.value}/healthz is returning healthy again for ${var.tenant}.
-    ${var.notification_channel}
-    {{/is_alert_recovery}}
+    ${local.synthetic_handles}
+    {{/is_recovery}}
 
     Tenant: ${var.tenant} @ Health endpoint: https://${each.value}/healthz
   EOT
@@ -289,12 +292,12 @@ resource "datadog_synthetics_test" "ssl_cert" {
   message   = <<-EOT
     {{#is_alert}}
     TLS certificate check FAILED for https://${each.value} (${var.tenant}): the served certificate is missing, does not match the hostname, is untrusted, or is expiring. This is the failure mode of the 2026-08-04 EEOC incident (prod cert not generated during a beta-stack rollout). Verify the ACM cert covering ${each.value} exists and is attached to the load balancer.
-    ${var.notification_channel}
+    ${local.synthetic_handles}
     {{/is_alert}}
-    {{#is_alert_recovery}}
+    {{#is_recovery}}
     Recovered: TLS certificate for ${each.value} is valid again.
-    ${var.notification_channel}
-    {{/is_alert_recovery}}
+    ${local.synthetic_handles}
+    {{/is_recovery}}
 
     Tenant: ${var.tenant} @ Edge host: ${each.value}
   EOT
@@ -352,12 +355,12 @@ resource "datadog_synthetics_test" "https_reach" {
   message   = <<-EOT
     {{#is_alert}}
     https://${each.value} (${var.tenant}) is not returning a healthy status. Either TLS is failing (bad/missing cert), the app has no ready backend, or traffic is being dropped upstream (WAF/network allowlist). Cross-check the edge dashboard and the deployment-availability monitor.
-    ${var.notification_channel}
+    ${local.synthetic_handles}
     {{/is_alert}}
-    {{#is_alert_recovery}}
+    {{#is_recovery}}
     Recovered: https://${each.value} responding normally.
-    ${var.notification_channel}
-    {{/is_alert_recovery}}
+    ${local.synthetic_handles}
+    {{/is_recovery}}
 
     Tenant: ${var.tenant} @ Edge host: ${each.value}
   EOT
@@ -443,12 +446,12 @@ resource "datadog_synthetics_test" "ssl_cert_expiring_soon" {
     This one certificate covers the apex, console and api hostnames for this tenant, so renewing it fixes all three at once. When it lapses, every client hitting any of those names gets a TLS error.
 
     This page repeats DAILY until the cert is renewed.
-    ${var.notification_channel}
+    ${local.synthetic_handles}
     {{/is_alert}}
-    {{#is_alert_recovery}}
+    {{#is_recovery}}
     Recovered: cert for ${each.value} renewed — more than ${local.cert_expiry_warn_days} days remaining.
-    ${var.notification_channel}
-    {{/is_alert_recovery}}
+    ${local.synthetic_handles}
+    {{/is_recovery}}
 
     Tenant: ${var.tenant} @ Edge host: ${each.value}
   EOT

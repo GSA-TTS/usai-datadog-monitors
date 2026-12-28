@@ -7,13 +7,14 @@ the secrets to carry the `Environment=production` tag (the
 `FCS_IDC_CMP_Tenant_TechLeads` IAM policy only grants `secretsmanager:*` on
 resources tagged `Environment in [prod, production]`).
 
-## Enabled (13) — secrets readable, wired in `tenants.tf`
+## Enabled (18) — secrets readable, wired in `tenants.tf`
 
 dnfsb, doc, doi, doj, dot, ed, fhfa, ftc, gsa, hud, ncua, nrc, ntsb, pc, sss, stateoig, usda, usitc
 
 (Original 7 enabled 2026-06-10; remaining tenants unblocked 2026-07-09 after FCS
 applied tagging to all USAi agencies. nsf + eeoc onboarded 2026-07-25 — PR #32.
-Offboarding: ang, disa/jitc, eeoc, faa, frtib removed 2026-11-24; hhs, opm, oge removed 2026-11-24 — PR #XX.)
+Offboarding: ang, disa/jitc, eeoc, faa, frtib removed 2026-11-24; hhs, opm, oge removed 2026-11-24 — PR #XX.
+nlrb verified WAF-unreachable 2026-11-24.)
 
 Note non-standard secret names / profiles:
 - Most tenants → `usai-<tenant>-shared-dd-*` (not `<tenant>-shared-dd-*`)
@@ -29,6 +30,19 @@ monitoring.
 
 Terraform will destroy their live Datadog resources (monitors, synthetics,
 dashboards, RUM apps) when applied.
+
+## WAF-Unreachable (6) — secrets readable, wired, synthetics disabled
+
+dnfsb, doj, nrc, ntsb, nlrb, nsf
+
+These tenants cannot deploy edge synthetics because the GSA on-prem/Zscaler WAF
+allowlist does not include Datadog's public `aws:us-gov-west-1` location. Tests
+time out with "request couldn't be completed in reasonable time" (silent perimeter
+drop, not app fault). Verified by testing from outside GSA network 2026-11-24.
+
+Wired in `tenants.tf` with `enable_edge_synthetics = false` (default). Their per-tenant
+monitors (Bedrock, Azure OpenAI, infra) remain active. Full edge/API monitoring would
+require a Datadog private location inside the GSA on-prem network or WAF allowlist expansion.
 
 ## Removed from Terraform management — secret access lost (1)
 

@@ -17,7 +17,7 @@
 # local.edge_hosts in cert_monitors.tf, so it inherits ssl_cert, https_reach and
 # ssl_cert_expiring_soon automatically.
 #
-# Gated by the same local.edge_synthetics_enabled as the rest, so the 8
+# Gated by the same local.edge_synthetics_enabled as the rest, so the 6
 # WAF-unreachable tenants and doli/ang create nothing.
 # ---------------------------------------------------------------------------
 
@@ -46,6 +46,13 @@
 # or shorten min_failure_duration; that is what would turn this into a flapper.
 # Conversely, do not read this monitor as proof the API is 100% healthy — partial
 # 5xx rates are an envoy/ingress-rate question, not a black-box up/down one.
+
+locals {
+  # Notification handles for every synthetic in this module: email recipients
+  # when set, otherwise the Slack channel.
+  synthetic_handles = length(var.notification_emails) > 0 ? join(" ", [for e in var.notification_emails : "@${e}"]) : var.notification_channel
+}
+
 resource "datadog_synthetics_test" "api_health" {
   for_each = toset(local.edge_synthetics_enabled ? [local.edge_api_host] : [])
 
@@ -61,12 +68,12 @@ resource "datadog_synthetics_test" "api_health" {
     Sustained for ${local.edge_synthetic_min_failure_m}m through 2 retries, so this is NOT the sporadic `503 upstream connect error` this endpoint normally emits — it means no healthy API upstream.
 
     Triage: check the deployment-availability monitor for `api` in `core-api`, then pod events. Cross-check the upstream-API-unreachable log monitor, which sees the same failure from inside the frontend pod.
-    ${var.notification_channel}
+    ${local.synthetic_handles}
     {{/is_alert}}
-    {{#is_alert_recovery}}
+    {{#is_recovery}}
     Recovered: ${each.value}/health is healthy again for ${var.tenant}.
-    ${var.notification_channel}
-    {{/is_alert_recovery}}
+    ${local.synthetic_handles}
+    {{/is_recovery}}
 
     Tenant: ${var.tenant} @ API health endpoint: https://${each.value}/health
   EOT
@@ -159,12 +166,12 @@ resource "datadog_synthetics_test" "keycloak_realm" {
     The Keycloak realm for ${var.tenant} is not serving its public configuration: `https://auth.usai.gov/realms/${each.value}` has been failing for ${local.edge_synthetic_min_failure_m} minutes. **Users cannot log in to ${var.tenant}**, even though the tenant's own app and edge may look healthy — Keycloak is shared infrastructure in the aigov org, not this tenant's cluster.
 
     If this is firing for MANY tenants at once it is a single shared-Keycloak incident, not one per tenant. Check the aigov org's Keycloak monitors and dashboard first.
-    ${var.notification_channel}
+    ${local.synthetic_handles}
     {{/is_alert}}
-    {{#is_alert_recovery}}
+    {{#is_recovery}}
     Recovered: Keycloak realm ${each.value} is serving again.
-    ${var.notification_channel}
-    {{/is_alert_recovery}}
+    ${local.synthetic_handles}
+    {{/is_recovery}}
 
     Tenant: ${var.tenant} @ Realm endpoint: https://auth.usai.gov/realms/${each.value}
   EOT

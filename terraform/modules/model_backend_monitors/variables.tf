@@ -14,6 +14,11 @@ variable "notification_channel" {
   type        = string
 }
 
+variable "notification_emails" {
+  description = "Default email notification target for monitor alerts (tenant orgs without an explicit override)."
+  type        = list(string)
+}
+
 variable "enable_alerting" {
   description = <<-EOT
     Create this tenant's alerting resources: monitors and synthetics. Set false
