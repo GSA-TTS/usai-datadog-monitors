@@ -7,14 +7,17 @@ the secrets to carry the `Environment=production` tag (the
 `FCS_IDC_CMP_Tenant_TechLeads` IAM policy only grants `secretsmanager:*` on
 resources tagged `Environment in [prod, production]`).
 
-## Enabled (18) — secrets readable, wired in `tenants.tf`
+## Enabled (20) — secrets readable, wired in `tenants.tf`
 
-dnfsb, doc, doi, doj, dot, ed, fhfa, ftc, gsa, hud, ncua, nrc, ntsb, pc, sss, stateoig, usda, usitc
+dnfsb, doc, doi, doj, dot, ed, fhfa, ftc, gsa, hud, ncua, nlrb, nrc, nsf, ntsb, pc, sss, stateoig, usda, usitc
+
+13 have edge synthetics on (doc, doi, dot, ed, fhfa, ftc, gsa, hud, ncua, pc, sss,
+stateoig, usda); the other 7 are WAF-blocked (see below).
 
 (Original 7 enabled 2026-06-10; remaining tenants unblocked 2026-07-09 after FCS
 applied tagging to all USAi agencies. nsf + eeoc onboarded 2026-07-25 — PR #32.
 Offboarding: ang, disa/jitc, eeoc, faa, frtib removed 2026-11-24; hhs, opm, oge removed 2026-11-24 — PR #XX.
-nlrb verified WAF-unreachable 2026-11-24.)
+nlrb verified WAF-unreachable 2026-11-24; usitc verified WAF-unreachable 2026-12-28.)
 
 Note non-standard secret names / profiles:
 - Most tenants → `usai-<tenant>-shared-dd-*` (not `<tenant>-shared-dd-*`)
@@ -31,9 +34,13 @@ monitoring.
 Terraform will destroy their live Datadog resources (monitors, synthetics,
 dashboards, RUM apps) when applied.
 
-## WAF-Unreachable (6) — secrets readable, wired, synthetics disabled
+## WAF-Unreachable (7) — secrets readable, wired, synthetics disabled
 
-dnfsb, doj, nrc, ntsb, nlrb, nsf
+dnfsb, doj, nrc, ntsb, nlrb, nsf, usitc
+
+(usitc: verified 2026-12-28 by a live apply — all 6 edge synthetics failed from
+`aws:us-gov-west-1`, so it was switched back off. Its Keycloak realm synthetic still
+runs, as it does for every gated tenant.)
 
 These tenants cannot deploy edge synthetics because the GSA on-prem/Zscaler WAF
 allowlist does not include Datadog's public `aws:us-gov-west-1` location. Tests

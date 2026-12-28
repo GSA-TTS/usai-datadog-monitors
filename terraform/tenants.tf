@@ -7,7 +7,10 @@
 # sources (the DD api/app keys), a datadog provider alias authed with those
 # keys, and one module call. Add/remove a tenant by adding/removing its block.
 #
-# ENABLED TENANTS = 25 (original 7 + 16 unblocked 2026-07-09 + nsf, eeoc 2026-07-22).
+# ENABLED TENANTS = 20, of which 13 have edge synthetics and 7 are WAF-blocked from
+# the Datadog aws:us-gov-west-1 location (dnfsb, doj, nrc, ntsb, nlrb, nsf, usitc;
+# see tenants.pending.md). Offboarded 2026-11-24: ang, disa/jitc, eeoc, faa, frtib,
+# hhs, opm, oge.
 # aigov is the shared account: it does NOT get the per-tenant model_backend
 # monitors module, but its Keycloak monitors + dashboard ARE managed here (see
 # the aigov provider block below + monitors.tf / dashboard.tf). gsai blocked
@@ -146,7 +149,7 @@ module "ftc" {
   notification_emails  = var.notification_emails
   # Edge synthetics ON: ftc is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
-  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
+  # table in cert_monitors.tf — 7 sibling tenants time out from that location and
   # are deliberately left off.
   enable_edge_synthetics = true
 }
@@ -256,7 +259,7 @@ module "doc" {
   notification_emails  = var.notification_emails
   # Edge synthetics ON: doc is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
-  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
+  # table in cert_monitors.tf — 7 sibling tenants time out from that location and
   # are deliberately left off.
   enable_edge_synthetics = true
 }
@@ -295,7 +298,7 @@ module "doi" {
   notification_emails  = var.notification_emails
   # Edge synthetics ON: doi is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
-  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
+  # table in cert_monitors.tf — 7 sibling tenants time out from that location and
   # are deliberately left off.
   enable_edge_synthetics = true
 }
@@ -334,7 +337,7 @@ module "dot" {
   notification_emails  = var.notification_emails
   # Edge synthetics ON: dot is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
-  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
+  # table in cert_monitors.tf — 7 sibling tenants time out from that location and
   # are deliberately left off.
   enable_edge_synthetics = true
 }
@@ -373,7 +376,7 @@ module "ed" {
   notification_emails  = var.notification_emails
   # Edge synthetics ON: ed is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
-  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
+  # table in cert_monitors.tf — 7 sibling tenants time out from that location and
   # are deliberately left off.
   enable_edge_synthetics = true
 }
@@ -412,7 +415,7 @@ module "fhfa" {
   notification_emails  = var.notification_emails
   # Edge synthetics ON: fhfa is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
-  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
+  # table in cert_monitors.tf — 7 sibling tenants time out from that location and
   # are deliberately left off.
   enable_edge_synthetics = true
 }
@@ -451,7 +454,7 @@ module "gsa" {
   notification_emails  = var.notification_emails
   # Edge synthetics ON: gsa is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
-  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
+  # table in cert_monitors.tf — 7 sibling tenants time out from that location and
   # are deliberately left off.
   enable_edge_synthetics = true
 }
@@ -492,7 +495,7 @@ module "hud" {
   notification_emails  = var.notification_emails
   # Edge synthetics ON: hud is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
-  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
+  # table in cert_monitors.tf — 7 sibling tenants time out from that location and
   # are deliberately left off.
   enable_edge_synthetics = true
 }
@@ -531,7 +534,7 @@ module "ncua" {
   notification_emails  = var.notification_emails
   # Edge synthetics ON: ncua is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
-  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
+  # table in cert_monitors.tf — 7 sibling tenants time out from that location and
   # are deliberately left off.
   enable_edge_synthetics = true
 }
@@ -610,7 +613,7 @@ module "pc" {
   notification_emails  = var.notification_emails
   # Edge synthetics ON: pc is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
-  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
+  # table in cert_monitors.tf — 7 sibling tenants time out from that location and
   # are deliberately left off.
   enable_edge_synthetics = true
 }
@@ -649,7 +652,7 @@ module "sss" {
   notification_emails  = var.notification_emails
   # Edge synthetics ON: sss is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
-  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
+  # table in cert_monitors.tf — 7 sibling tenants time out from that location and
   # are deliberately left off.
   enable_edge_synthetics = true
 }
@@ -688,7 +691,7 @@ module "stateoig" {
   notification_emails  = var.notification_emails
   # Edge synthetics ON: stateoig is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
-  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
+  # table in cert_monitors.tf — 7 sibling tenants time out from that location and
   # are deliberately left off.
   enable_edge_synthetics = true
 }
@@ -727,7 +730,7 @@ module "usda" {
   notification_emails  = var.notification_emails
   # Edge synthetics ON: usda is verified reachable from the Datadog
   # `aws:us-gov-west-1` location (2026-08-18). See the per-tenant reachability
-  # table in cert_monitors.tf — 8 sibling tenants time out from that location and
+  # table in cert_monitors.tf — 7 sibling tenants time out from that location and
   # are deliberately left off.
   enable_edge_synthetics = true
 }
@@ -770,17 +773,16 @@ module "nsf" {
 
 # ---- usitc -------------------------------------------------------------------
 # USITC's AWS account (703235209528) was provisioned by FCS on 2026-11-24.
-# Still blocked on a separate precondition: this provider block assumes an
-# `aws-sso` profile named "usitc" exists locally and that the secrets below
-# exist in that account, tagged Environment=production (see
-# tenants.pending.md -- that tag is required for the Tenant_Aigov_Tech_Lead
-# role to read them). Neither the local SSO profile nor the tagged secrets
-# are confirmed yet. Do NOT run `terraform apply` against this block until
-# both exist.
+# This provider block assumes an `aws-sso` profile named "usitc" exists locally
+# and that the secrets below exist in that account, tagged
+# Environment=production (see tenants.pending.md -- that tag is required for the
+# Tenant_Aigov_Tech_Lead role to read them).
 #
-# enable_edge_synthetics is left at its default (false) per variables.tf:
-# reachability from the Datadog aws:us-gov-west-1 location is a per-tenant
-# property that must be verified live (not via laptop curl) before enabling.
+# enable_edge_synthetics is left at its default (false). It was tried live on
+# 2026-12-28 (ticket 1530): all 6 edge synthetics went red from the Datadog
+# aws:us-gov-west-1 location, so USITC is gated like dnfsb/doj/nrc/ntsb/nsf/nlrb.
+# Only the keycloak_realm synthetic runs here. Re-test only after the WAF
+# allowlist or a private location changes.
 provider "aws" {
   alias   = "usitc"
   region  = "us-east-1"
