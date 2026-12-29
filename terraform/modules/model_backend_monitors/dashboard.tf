@@ -85,6 +85,36 @@ resource "datadog_dashboard" "model_backend" {
     }
   }
 
+  # Client errors (4xx) are a different failure from both throttles and 5xx: the
+  # request itself is rejected (invalid input, validation, access). DOI's cohere
+  # embed traffic showed ~1.8K of them on 2026-12-22 (5.6% avg client error rate,
+  # peaking ~29%) in the Bedrock console while server errors stayed at 0 — and
+  # nothing here showed it, because every error widget and monitor is 5xx only.
+  # Sits next to throttles/5xx so "throttled vs. sending invalid requests vs.
+  # service failing" can be told apart at a glance.
+  widget {
+    timeseries_definition {
+      title = "Bedrock - Client Errors (4xx) by model (count)"
+      request {
+        q            = "sum:aws.bedrock.invocation_client_errors{$modelid} by {modelid}.as_count()"
+        display_type = "bars"
+        style {
+          palette = "warm"
+        }
+      }
+    }
+  }
+
+  widget {
+    timeseries_definition {
+      title = "Bedrock - Client Error Rate (%) by model"
+      request {
+        q            = "( sum:aws.bedrock.invocation_client_errors{$modelid} by {modelid}.as_count() / sum:aws.bedrock.invocations{$modelid} by {modelid}.as_count() ) * 100"
+        display_type = "line"
+      }
+    }
+  }
+
   # ---- Section: Azure OpenAI -------------------------------------------------
   widget {
     note_definition {
